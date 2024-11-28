@@ -157,6 +157,9 @@ public class Main {
 
 Le **pattern Décorateur** est un patron structurel permettant d’ajouter dynamiquement des fonctionnalités à un objet existant, tout en respectant son interface. Chaque fonctionnalité supplémentaire est encapsulée dans un "décorateur" qui enveloppe l’objet d’origine.
 
+## Illustration
+![Diagramme Observateur](https://blog.cellenza.com/wp-content/uploads/2014/07/schema-heritage2.jpg)
+
 ### Description
 
 Ce pattern est particulièrement utile pour :
