@@ -42,6 +42,110 @@ Le Sujet central gère l’état principal et notifie les Observateurs dès qu�
 - Risque de surcharge en cas de modifications fréquentes dans le Sujet.
 - La gestion d’un grand nombre d’Observateurs peut compliquer le système.
 
+### Exemple avec du Java
+```// La classe de base EventManager gère les abonnements et les notifications.
+class EventManager {
+    private Map<String, List<EventListener>> listeners = new HashMap<>();
+
+    public void subscribe(String eventType, EventListener listener) {
+        listeners.putIfAbsent(eventType, new ArrayList<>());
+        listeners.get(eventType).add(listener);
+    }
+
+    public void unsubscribe(String eventType, EventListener listener) {
+        List<EventListener> users = listeners.get(eventType);
+        if (users != null) {
+            users.remove(listener);
+        }
+    }
+
+    public void notify(String eventType, String data) {
+        List<EventListener> users = listeners.get(eventType);
+        if (users != null) {
+            for (EventListener listener : users) {
+                listener.update(data);
+            }
+        }
+    }
+}
+
+// La classe Shop gère la logique métier d'une boutique.
+class Shop {
+    public EventManager events;
+    private List<String> cart = new ArrayList<>();
+
+    public Shop() {
+        events = new EventManager();
+    }
+
+    public void addItemToCart(String item) {
+        cart.add(item);
+        events.notify("itemAdded", item);
+    }
+
+    public void checkout() {
+        events.notify("checkout", "Checkout initiated with " + cart.size() + " items.");
+        cart.clear();
+    }
+}
+
+// Interface pour les souscripteurs (listeners).
+interface EventListener {
+    void update(String eventData);
+}
+
+// Souscripteur pour enregistrer les événements dans un fichier de journal.
+class LogEventListener implements EventListener {
+    private String logFile;
+
+    public LogEventListener(String logFile) {
+        this.logFile = logFile;
+    }
+
+    @Override
+    public void update(String eventData) {
+        System.out.println("Logging to " + logFile + ": " + eventData);
+        // Simulation d'écriture dans un fichier.
+    }
+}
+
+// Souscripteur pour envoyer des alertes par e-mail.
+class EmailNotificationListener implements EventListener {
+    private String email;
+
+    public EmailNotificationListener(String email) {
+        this.email = email;
+    }
+
+    @Override
+    public void update(String eventData) {
+        System.out.println("Sending email to " + email + ": " + eventData);
+        // Simulation d'envoi d'e-mail.
+    }
+}
+
+// Classe principale pour configurer la boutique et les abonnements.
+public class Main {
+    public static void main(String[] args) {
+        Shop shop = new Shop();
+
+        // Ajout d'un souscripteur pour enregistrer les événements.
+        LogEventListener logListener = new LogEventListener("shop.log");
+        shop.events.subscribe("itemAdded", logListener);
+        shop.events.subscribe("checkout", logListener);
+
+        // Ajout d'un souscripteur pour les notifications par e-mail.
+        EmailNotificationListener emailListener = new EmailNotificationListener("admin@shop.com");
+        shop.events.subscribe("checkout", emailListener);
+
+        // Exemple d'utilisation de la boutique.
+        shop.addItemToCart("Laptop");
+        shop.addItemToCart("Smartphone");
+        shop.checkout();
+    }
+}
+```
+
 ---
 
 ## **Décorateur**
