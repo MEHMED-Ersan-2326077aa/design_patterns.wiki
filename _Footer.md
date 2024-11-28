@@ -19,7 +19,7 @@ Bienvenue sur ce wiki consacré aux deux patterns de conception essentiels : **O
 Le **pattern Observateur** est un patron comportemental permettant de créer une relation "un-à-plusieurs". Lorsqu’un objet principal (le Sujet) subit une modification d’état, il en informe automatiquement tous les objets dépendants (les Observateurs).
 
 ## Illustration
-![Diagramme Observateur](https://blog.cellenza.com/wp-content/uploads/2014/07/schema-heritage2.jpg)
+![Diagramme Observateur](https://www.ionos.fr/digitalguide/fileadmin/_processed_/8/c/csm_representation-graphique-de-observer-pattern-uml_540069b438.webp)
 
 ### Description
 
