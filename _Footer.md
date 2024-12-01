@@ -186,6 +186,134 @@ Chaque décorateur peut être empilé dynamiquement pour modifier ou enrichir le
 - Augmentation du nombre de classes dans le projet.
 - Peut devenir complexe à gérer si les décorateurs s’empilent de manière excessive.
 
+### Exemple avec du Java
+```// Interface principale définissant les opérations à décorer.
+interface DataSource {
+    void writeData(String data);
+    String readData();
+}
+
+// Classe concrète représentant une source de données de base.
+class FileDataSource implements DataSource {
+    private String filename;
+
+    public FileDataSource(String filename) {
+        this.filename = filename;
+    }
+
+    @Override
+    public void writeData(String data) {
+        System.out.println("Writing data to file: " + filename);
+        // Simule l'écriture dans un fichier.
+    }
+
+    @Override
+    public String readData() {
+        System.out.println("Reading data from file: " + filename);
+        return "Data from file";
+    }
+}
+
+// Classe de base pour les décorateurs, implémente la même interface.
+abstract class DataSourceDecorator implements DataSource {
+    protected DataSource wrappee;
+
+    public DataSourceDecorator(DataSource source) {
+        this.wrappee = source;
+    }
+
+    @Override
+    public void writeData(String data) {
+        wrappee.writeData(data);
+    }
+
+    @Override
+    public String readData() {
+        return wrappee.readData();
+    }
+}
+
+// Décorateur concret pour l'encryption des données.
+class EncryptionDecorator extends DataSourceDecorator {
+
+    public EncryptionDecorator(DataSource source) {
+        super(source);
+    }
+
+    @Override
+    public void writeData(String data) {
+        String encryptedData = encrypt(data);
+        System.out.println("Encrypting data before writing...");
+        super.writeData(encryptedData);
+    }
+
+    @Override
+    public String readData() {
+        String data = super.readData();
+        System.out.println("Decrypting data after reading...");
+        return decrypt(data);
+    }
+
+    private String encrypt(String data) {
+        return "Encrypted(" + data + ")";
+    }
+
+    private String decrypt(String data) {
+        return data.replace("Encrypted(", "").replace(")", "");
+    }
+}
+
+// Décorateur concret pour la compression des données.
+class CompressionDecorator extends DataSourceDecorator {
+
+    public CompressionDecorator(DataSource source) {
+        super(source);
+    }
+
+    @Override
+    public void writeData(String data) {
+        String compressedData = compress(data);
+        System.out.println("Compressing data before writing...");
+        super.writeData(compressedData);
+    }
+
+    @Override
+    public String readData() {
+        String data = super.readData();
+        System.out.println("Decompressing data after reading...");
+        return decompress(data);
+    }
+
+    private String compress(String data) {
+        return "Compressed(" + data + ")";
+    }
+
+    private String decompress(String data) {
+        return data.replace("Compressed(", "").replace(")", "");
+    }
+}
+
+// Exemple d'utilisation.
+public class Application {
+    public static void main(String[] args) {
+        // Source de données de base.
+        DataSource source = new FileDataSource("data.txt");
+
+        // Ajout d'une couche de compression.
+        source = new CompressionDecorator(source);
+
+        // Ajout d'une couche d'encryption par-dessus la compression.
+        source = new EncryptionDecorator(source);
+
+        // Écriture et lecture de données.
+        source.writeData("Sensitive Information");
+        String result = source.readData();
+
+        System.out.println("Final data after all decorators: " + result);
+    }
+}
+```
+
 ---
 
 ## **Liens et Références**
